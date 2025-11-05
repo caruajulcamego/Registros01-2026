@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"> <!-- Codificación -->
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"> <!-- Responsivo -->
+  <title>Quiz App - Juego tipo App )</title>
+
+  <!-- Fuente (Google Fonts) -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Manifest (se generará dinámicamente vía JS para mantener un solo archivo) -->
+  <meta name="theme-color" content="#0b6bff">
+
+  <style>
+  /* ============================
+     ESTILOS GLOBALES - con explicación por bloque/linea
+     ============================ */
+
+  /* Body: fuente principal, color de fondo gradiente, centrado básico */
+  body {
+    font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, Arial; /* fuente */
+    margin: 0;                /* quitar margen por defecto del navegador */
+    -webkit-font-smoothing: antialiased; /* suaviza texto en WebKit */
+    -moz-osx-font-smoothing: grayscale;  /* suaviza en Firefox */
+    background: linear-gradient(180deg,#0b6bff 0%, #1fd1a0 100%); /* fondo degradado */
+    min-height: 100vh;        /* que ocupe toda la pantalla */
+    color: #0b2545;           /* color de texto base (oscuro sobre fondo claro en elementos) */
+    display: flex;            /* layout flex para centrar la app */
+    align-items: center;      /* centrar verticalmente */
+    justify-content: center;  /* centrar horizontalmente */
+    padding: 20px;            /* espacio alrededor en móvil */
+  }
+
+  /* Contenedor principal - caja de la "app" */
+  .app {
+    width: 100%;              /* occupy full width of padding area */
+    max-width: 980px;         /* ancho máximo para escritorio */
+    background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(250,250,255,0.98)); /* ligero fondo blanco */
+    border-radius: 18px;      /* bordes redondeados */
+    box-shadow: 0 12px 40px rgba(11,37,69,0.25); /* sombra grande */
+    overflow: hidden;         /* evita overflow visual */
+  }
+
+  /* CABECERA: nombre + botones (volver, modo) */
+  .header-app {
+    display:flex;             /* fila */
+    align-items:center;       /* alinear centro */
+    gap: 12px;                /* espacio entre items */
+    padding: 18px;            /* separacion interna */
+    border-bottom: 1px solid rgba(11,37,69,0.06); /* linea separadora */
+    background: linear-gradient(90deg,#0b6bff,#1fd1a0); /* barra con degradado */
+    color:#fff;               /* texto blanco */
+  }
+  .brand {
+    font-weight:700;          /* negrita para nombre */
+    font-size:20px;           /* tamaño de fuente del título */
+    margin-left:6px;
+  }
+  .header-actions {
+    margin-left:auto;         /* empuja acciones a la derecha */
+    display:flex;
+    gap:8px;
+    align-items:center;
+  }
+  .btn {
+    background: rgba(255,255,255,0.12); /* boton semitransparente */
+    color: #fff;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight:600;
+    display:inline-flex;
+    gap:8px;
+    align-items:center;
+  }
+  .btn:hover { transform: translateY(-2px); } /* animación simple al pasar mouse */
+
+  /* LAYOUT PRINCIPAL: columnas para móvil y escritorio */
+  .main {
+    display:grid;
+    grid-template-columns: 360px 1fr; /* lista a la izquierda, panel a la derecha */
+    gap: 20px;
+    padding: 18px;
+  }
+  @media (max-width: 920px) {
+    .main { grid-template-columns: 1fr; } /* en móvil, una columna */
+    .header-app { padding:14px; }
+  }
+
+  /* LISTA DE CATEGORIAS (pestaña tipo app) */
+  .categories {
+    padding: 12px;
+    display:flex;
+    flex-direction:column;
+    gap: 10px;
+  }
+  .category {
+    background: linear-gradient(90deg,#ffffff,#ffffff); /* blanco */
+    border-radius: 12px;
+    padding: 14px;
+    display:flex;
+    gap:12px;
+    align-items:center;
+    box-shadow: 0 6px 14px rgba(11,37,69,0.06);
+    cursor: pointer;
+    transition: transform .14s, box-shadow .14s;
+  }
+  .category:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(11,37,69,0.08); }
+  .category .icon {
+    width:48px;height:48px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    background: linear-gradient(90deg,#0b6bff,#1fd1a0); color:white; font-size:18px;
+  }
+  .category .text { font-weight:700; font-size:15px; color:#0b2545; }
+
+  /* PANEL PRINCIPAL: área de juego (pregunta, controles, puntuación) */
+  .panel {
+    padding: 12px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+
+  /* Tarjeta de pregunta */
+  .card {
+    background: #fff;           /* fondo blanco */
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 6px 16px rgba(11,37,69,0.06);
+  }
+  .card .question {
+    font-weight:700;
+    font-size:20px;
+    color:#0b2545;
+    margin-bottom:12px;
+  }
+
+  /* Opciones de respuesta */
+  .options {
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .option {
+    background: linear-gradient(90deg,#f5f7ff,#fff);
+    border-radius:10px;
+    padding:12px;
+    border: 2px solid rgba(11,37,69,0.04);
+    cursor: pointer;
+    font-weight:600;
+    transition: transform .12s, background .12s, box-shadow .12s;
+  }
+  .option:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(11,37,69,0.06); }
+  .option.correct { background: linear-gradient(90deg,#d4f8d7,#b8f0b0); border-color: #39a84a; }
+  .option.wrong { background: linear-gradient(90deg,#ffdede,#ffbdbd); border-color: #e04a4a; }
+
+  /* Barra de información: puntaje, vidas, temporizador */
+  .info {
+    display:flex;
+    gap:12px;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:8px;
+  }
+  .score, .lives, .timer { background: #fff; padding:8px 12px; border-radius:10px; font-weight:700; color:#0b2545; box-shadow: 0 2px 8px rgba(11,37,69,0.04); }
+
+  /* Boton grande siguiente / iniciar */
+  .controls {
+    display:flex;
+    gap:10px;
+    justify-content:flex-end;
+    margin-top:6px;
+  }
+  .big-btn {
+    background: linear-gradient(90deg,#0b6bff,#1fd1a0);
+    color: white;
+    border: none;
+    padding:10px 16px;
+    border-radius:12px;
+    cursor:pointer;
+    font-weight:700;
+  }
+
+  /* ANIMACIONES y transiciones generosas */
+  .fade-enter { animation: fadeIn .28s ease both; }
+  .fade-exit { animation: fadeOut .18s ease both; }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(6px) } to { opacity:1; transform:none } }
+  @keyframes fadeOut { from { opacity:1 } to { opacity:0; transform: translateY(-6px) } }
+
+  /* LISTA DE PUNTAJES */
+  .scores-list {
+    margin-top:12px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .score-item {
+    background: #fff; padding:8px 10px; border-radius:10px; font-weight:600; color:#0b2545;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+
+  /* FOOTER barra inferior (mobile-like) */
+  .footer {
+    padding:12px 18px; border-top: 1px solid rgba(11,37,69,0.04);
+    display:flex; gap:10px; align-items:center; justify-content:space-between;
+  }
+
+  /* Ajustes responsive para pantallas pequeñas */
+  @media (max-width: 520px) {
+    .category .text { font-size:14px; }
+    .card .question { font-size:18px; }
+    .brand { font-size:16px; }
+  }
+
+  /* Modo oscuro (clase .dark en <body>) */
+  body.dark {
+    background: linear-gradient(180deg,#071032 0%, #0b2a2f 100%);
+    color: #e7f0ff;
+  }
+  body.dark .app { background: linear-gradient(180deg,#071032, #071032); color:#e7f0ff; }
+  body.dark .category { background: linear-gradient(90deg,#0b2545,#083359); color:#e7f0ff; }
+  body.dark .card { background: linear-gradient(180deg,#081428,#071428); color:#e7f0ff; }
+  body.dark .option { background: linear-gradient(90deg,#0b1730,#071428); color:#e7f0ff; border-color: rgba(255,255,255,0.03); }
+  body.dark .score, body.dark .lives, body.dark .timer { background: rgba(255,255,255,0.04); color:#e7f0ff; }
+
+  /* Tiny utility classes */
+  .hidden { display:none !important; }
+  .center { text-align:center; }
+  </style>
+</head>
+<body>
+
+  <!-- APP -->
+  <div class="app" role="application" aria-label="Quiz App">
+    <!-- Cabecera: marca + acciones -->
+    <div class="header-app" role="banner">
+      <div style="display:flex; gap:10px; align-items:center;">
+        <div style="width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;">Q</div>
+        <div class="brand">Quiz App — ¡Pon a prueba tu conocimiento!</div>
+      </div>
+
+      <div class="header-actions" role="toolbar">
+        <button class="btn" id="btnShare" title="Compartir">🔗 Compartir</button>
+        <button class="btn" id="btnToggleDark" title="Modo oscuro">🌙</button>
+        <button class="btn" id="btnInstall" title="Instalar app">⬇️ Instalar</button>
+      </div>
+    </div>
+
+    <!-- Main: izquierda categorias / derecha juego -->
+    <div class="main" role="main">
+      <!-- Left: Categorias y controles -->
+      <div class="categories" aria-label="Categorías">
+        <!-- Botón volver al menu (puedes cambiar href si trabajas con varias páginas) -->
+        <a class="category" id="btnBack" style="align-items:center;">
+          <div class="icon">◀</div>
+          <div class="index01.html">Volver al Menú</div>
+        </a>
+
+        <!-- Categorías: cada categoría lanza las preguntas -->
+        <!-- Puedes editar las categorías y los iconos aquí -->
+        <div class="category" data-cat="general" role="button">
+          <div class="icon">🧠</div>
+          <div class="text">General (Azar)</div>
+        </div>
+        <div class="category" data-cat="ciencia" role="button">
+          <div class="icon">🔬</div>
+          <div class="text">Ciencia</div>
+        </div>
+        <div class="category" data-cat="geografia" role="button">
+          <div class="icon">🌍</div>
+          <div class="text">Geografía</div>
+        </div>
+        <div class="category" data-cat="arte" role="button">
+          <div class="icon">🎨</div>
+          <div class="text">Arte</div>
+        </div>
+
+        <!-- Control de número de preguntas por partida -->
+        <div style="margin-top:10px;">
+          <label style="font-weight:700; font-size:13px; display:block; margin-bottom:6px;">Preguntas por partida</label>
+          <select id="selectCount" style="width:100%; padding:8px; border-radius:8px; border:1px solid rgba(11,37,69,0.06);">
+            <option value="5">5 preguntas</option>
+            <option value="10" selected>10 preguntas</option>
+            <option value="15">15 preguntas</option>
+          </select>
+        </div>
+
+        <!-- Lista local de puntajes -->
+        <div style="margin-top:12px;">
+          <label style="font-weight:700; display:block; margin-bottom:8px;">Top local</label>
+          <div id="localScores" class="scores-list" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <!-- Right: Panel del juego -->
+      <div class="panel" aria-live="polite">
+        <!-- Card: pregunta -->
+        <div class="card">
+          <div style="display:flex; gap:12px; align-items:center;">
+            <div class="score" id="scoreBox">Puntos: 0</div>
+            <div class="lives" id="livesBox">Vidas: 3</div>
+            <div class="timer" id="timerBox">Tiempo: 00</div>
+            <div style="margin-left:auto; display:flex; gap:6px;">
+              <button class="btn" id="btnPrevQ" title="Pregunta anterior">⏮</button>
+              <button class="btn" id="btnNextQ" title="Siguiente pregunta">⏭</button>
+            </div>
+          </div>
+
+          <div id="questionArea" style="margin-top:12px;">
+            <div class="question center" id="questionText">Selecciona una categoría para comenzar</div>
+            <div class="options" id="optionsList" aria-owns="optionsList"></div>
+            <div class="controls">
+              <button class="big-btn" id="btnStart">Iniciar partida</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controles y notas -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-weight:700">Configuración</div>
+              <div style="font-size:13px; opacity:0.8;">Temporizador por pregunta y comportamiento de puntaje.</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <label style="display:flex; align-items:center; gap:6px;"><input type="checkbox" id="chkSound" checked> Sonidos</label>
+              <label style="display:flex; align-items:center; gap:6px;"><input type="checkbox" id="chkPersist" checked> Guardar puntaje</label>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <label>Tiempo por pregunta (segundos)</label>
+            <input id="inputTime" type="number" value="20" min="5" max="120" style="width:100%; padding:8px; border-radius:8px; border:1px solid rgba(11,37,69,0.06);">
+          </div>
+        </div>
+
+        <!-- Area de resultados final -->
+        <div id="resultCard" class="card hidden center" aria-hidden="true">
+          <h3 id="resultTitle">¡Partida terminada!</h3>
+          <p id="resultSummary">Puntos: 0 — Correctas: 0</p>
+          <div style="display:flex; gap:10px; justify-content:center; margin-top:10px;">
+            <button class="big-btn" id="btnPlayAgain">Jugar otra vez</button>
+            <button class="btn" id="btnShareResult">Compartir</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <div style="font-weight:700">Quiz App • Local</div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="btnResetScores">Borrar top local</button>
+        <button class="btn" id="btnHelp">Ayuda</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================
+       JAVASCRIPT: Lógica completa del juego (comentada en español)
+       ============================ -->
+  <script>
+  /***********************************************************************
+   * Quiz App completo - TODO en 1 archivo
+   * Funciones:
+   *  - Selección de categoría
+   *  - Temporizador por pregunta
+   *  - Puntos / Vidas
+   *  - Sonidos con WebAudio
+   *  - Guardado local de puntajes (localStorage)
+   *  - Compartir resultado (Web Share API)
+   *  - PWA (manifest + service worker) generado dinámicamente
+   *  - Ejemplos comentados para enviar puntaje a servidor (PHP) al final
+   ************************************************************************/
+
+  /* -------------------------
+     Datos: banco de preguntas
+     - estructura: categorias: array de preguntas
+     - cada pregunta: {q, options:[], answerIndex}
+     Puedes agregar/editar preguntas aquí.
+     ------------------------- */
+  const QUESTION_BANK = {
+    general: [
+      { q: "¿Cuál es la capital de Francia?", options: ["París","Londres","Madrid","Berlín"], answer: 0 },
+      { q: "¿Qué planeta es conocido como el planeta rojo?", options: ["Tierra","Marte","Venus","Júpiter"], answer: 1 },
+      { q: "¿Cuál es el símbolo químico del agua?", options: ["O2","H2O","CO2","He"], answer: 1 },
+      { q: "¿En qué continente está Perú?", options: ["África","Europa","América","Asia"], answer: 2 },
+      { q: "¿Qué instrumento tiene teclas y se usa en orquesta?", options:["Guitarra","Piano","Batería","Trompeta"], answer:1 }
+    ],
+    ciencia: [
+      { q: "La fotosíntesis ocurre en:", options:["Raíces","Cloroplastos","Ovarios","Pelos"], answer:1 },
+      { q: "La gravedad fue explicada por:", options:["Newton","Einstein","Tesla","Curie"], answer:0 },
+      { q: "¿Cuál es la unidad básica de la vida?", options:["Átomo","Molécula","Célula","Tejido"], answer:2 }
+    ],
+    geografia: [
+      { q: "¿Cuál es el río más largo del mundo?", options:["Nilo","Amazonas","Yangtsé","Misisipi"], answer:1 },
+      { q: "¿Cuál es la montaña más alta del mundo?", options:["K2","Everest","Annapurna","Makalu"], answer:1 }
+    ],
+    arte: [
+      { q: "¿Quién pintó la Mona Lisa?", options:["Van Gogh","Picasso","Da Vinci","Rembrandt"], answer:2 },
+      { q: "El cubismo lo popularizó:", options:["Picasso","Dali","Kandinsky","Monet"], answer:0 }
+    ]
+  };
+
+  /* -------------------------
+     Elementos DOM principales (referencias)
+     ------------------------- */
+  const categoriesEls = document.querySelectorAll('.category[data-cat]');
+  const scoreBox = document.getElementById('scoreBox');
+  const livesBox = document.getElementById('livesBox');
+  const timerBox = document.getElementById('timerBox');
+  const questionText = document.getElementById('questionText');
+  const optionsList = document.getElementById('optionsList');
+  const btnStart = document.getElementById('btnStart');
+  const btnPlayAgain = document.getElementById('btnPlayAgain');
+  const resultCard = document.getElementById('resultCard');
+  const resultTitle = document.getElementById('resultTitle');
+  const resultSummary = document.getElementById('resultSummary');
+  const selectCount = document.getElementById('selectCount');
+  const inputTime = document.getElementById('inputTime');
+  const chkSound = document.getElementById('chkSound');
+  const chkPersist = document.getElementById('chkPersist');
+  const localScoresEl = document.getElementById('localScores');
+  const btnShare = document.getElementById('btnShare');
+  const btnShareResult = document.getElementById('btnShareResult');
+  const btnToggleDark = document.getElementById('btnToggleDark');
+  const btnInstall = document.getElementById('btnInstall');
+  const btnResetScores = document.getElementById('btnResetScores');
+  const btnHelp = document.getElementById('btnHelp');
+  const btnBack = document.getElementById('btnBack');
+
+  /* -------------------------
+     Estado del juego
+     ------------------------- */
+  let chosenCategory = null;   // slug de categoria actual
+  let questions = [];          // preguntas seleccionadas para la partida
+  let currentIndex = -1;       // indice en questions
+  let score = 0;
+  let lives = 3;
+  let timerSeconds = 20;       // tiempo por pregunta (configurable)
+  let timerInterval = null;
+  let remainingTime = 0;
+  let totalCorrect = 0;
+  let userName = 'Jugador';
+
+  /* -------------------------
+     Sonidos: simple WebAudio (beep)
+     - no requiere archivos externos
+     ------------------------- */
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playBeep(freq=440, length=0.12, type='sine', vol=0.12) {
+    if (!chkSound.checked) return;
+    try {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      g.gain.value = vol;
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start();
+      setTimeout(()=>{ o.stop(); o.disconnect(); g.disconnect(); }, length*1000);
+    } catch(e){ /* algunos navegadores bloquean audio sin interacción */ }
+  }
+
+  /* -------------------------
+     Funciones de UI: actualizar indicadores
+     ------------------------- */
+  function updateScoreUI(){ scoreBox.textContent = `Puntos: ${score}`; }
+  function updateLivesUI(){ livesBox.textContent = `Vidas: ${lives}`; }
+  function updateTimerUI(){ timerBox.textContent = `Tiempo: ${remainingTime}`; }
+
+  /* -------------------------
+     Elegir categoría (evento en las cards)
+     ------------------------- */
+  categoriesEls.forEach(el => {
+    el.addEventListener('click', () => {
+      const cat = el.dataset.cat;
+      // si no hay categoria definida (boton volver), maneja aparte
+      if(!cat) return;
+      chosenCategory = cat;
+      // destacar visual (pequeña animación)
+      document.querySelectorAll('.category').forEach(c=>c.style.outline='none');
+      el.style.outline = '3px solid rgba(11,37,69,0.06)';
+      // preparar preguntas para esta categoria
+      prepareQuestions();
+    });
+  });
+
+  /* -------------------------
+     Preparar preguntas para la partida:
+     - tomar N preguntas al azar de la categoría (o mezcla de todas si 'general')
+     ------------------------- */
+  function prepareQuestions() {
+    const count = parseInt(selectCount.value,10)||10;
+    let pool = [];
+    if (chosenCategory === 'general') {
+      // mezclar de todas las categorias
+      for(const k in QUESTION_BANK) pool = pool.concat(QUESTION_BANK[k].map(q=>({...q,cat:k})));
+    } else {
+      pool = QUESTION_BANK[chosenCategory] ? QUESTION_BANK[chosenCategory].map(q=>({...q,cat:chosenCategory})) : [];
+    }
+    // barajar pool y tomar primeros 'count'
+    pool = pool.sort(()=>Math.random()-0.5).slice(0,count);
+    questions = pool;
+    currentIndex = -1;
+    score = 0;
+    lives = 3;
+    totalCorrect = 0;
+    updateScoreUI();
+    updateLivesUI();
+    showNextQuestion();
+  }
+
+  /* -------------------------
+     Mostrar siguiente pregunta
+     - avanza currentIndex
+     - maneja fin de juego
+     ------------------------- */
+  function showNextQuestion() {
+    clearTimer();
+    currentIndex++;
+    if (currentIndex >= questions.length) {
+      endGame();
+      return;
+    }
+    const q = questions[currentIndex];
+    // mostrar pregunta y opciones
+    questionText.textContent = `(${currentIndex+1}/${questions.length}) ${q.q}`;
+    // limpiar opciones anteriores
+    optionsList.innerHTML = '';
+    q.options.forEach((opt, idx) => {
+      const el = document.createElement('div');
+      el.className = 'option';
+      el.textContent = opt;
+      el.tabIndex = 0;
+      el.addEventListener('click', () => selectOption(idx));
+      el.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ selectOption(idx); } });
+      optionsList.appendChild(el);
+    });
+    // iniciar timer con valor configurado
+    timerSeconds = parseInt(inputTime.value,10) || 20;
+    remainingTime = timerSeconds;
+    updateTimerUI();
+    timerInterval = setInterval(() => {
+      remainingTime--;
+      updateTimerUI();
+      if (remainingTime <=0) {
+        clearTimer();
+        // tiempo agotado => pérdida de vida y marcar respuesta incorrecta
+        handleWrong(null, true);
+      }
+    }, 1000);
+    // animación suave
+    questionText.classList.add('fade-enter');
+    setTimeout(()=>questionText.classList.remove('fade-enter'), 400);
+  }
+
+  /* -------------------------
+     Seleccionar opción
+     ------------------------- */
+  function selectOption(selectedIdx) {
+    clearTimer();
+    const q = questions[currentIndex];
+    const optionsEls = optionsList.querySelectorAll('.option');
+    // si ya se respondió (previene doble click) => ignore
+    if (!optionsEls || optionsEls.length === 0) return;
+    // check
+    if (selectedIdx === q.answer) {
+      // correcto
+      optionsEls[selectedIdx].classList.add('correct');
+      handleCorrect();
+    } else {
+      // incorrecto
+      optionsEls[selectedIdx].classList.add('wrong');
+      optionsEls[q.answer].classList.add('correct'); // mostrar la correcta
+      handleWrong(selectedIdx, false);
+    }
+  }
+
+  /* -------------------------
+     Manejo respuesta correcta
+     - sumar puntos según tiempo restante
+     - reproducir sonido
+     - ir a siguiente pregunta tras delay
+     ------------------------- */
+  function handleCorrect() {
+    const pts = 100 + Math.floor(remainingTime*5); // ejemplo: base 100 + bonus tiempo
+    score += pts;
+    totalCorrect++;
+    updateScoreUI();
+    playBeep(1000, 0.12, 'sine', 0.08); // sonido acierto
+    // siguiente pregunta tras animación corta
+    setTimeout(()=> showNextQuestion(), 800);
+  }
+
+  /* -------------------------
+     Manejo respuesta incorrecta
+     - restar vida
+     - sonido error
+     - si vidas == 0 => fin de juego
+     ------------------------- */
+  function handleWrong(selectedIdx, timeExpired=false) {
+    lives--;
+    updateLivesUI();
+    playBeep(180, 0.18, 'sawtooth', 0.12); // error
+    if (lives <= 0) {
+      // perder la partida (fin)
+      setTimeout(()=> endGame(), 900);
+    } else {
+      // continuar con siguiente pregunta
+      setTimeout(()=> showNextQuestion(), 900);
+    }
+  }
+
+  /* -------------------------
+     Finalizar juego y mostrar resumen
+     - guardar puntaje si corresponde
+     ------------------------- */
+  function endGame() {
+    clearTimer();
+    // mostrar resumen
+    resultCard.classList.remove('hidden');
+    resultCard.setAttribute('aria-hidden','false');
+    resultTitle.textContent = 'Partida finalizada';
+    resultSummary.textContent = `Puntos: ${score} — Correctas: ${totalCorrect} / ${questions.length}`;
+    // guardar puntaje local si está activo
+    if (chkPersist.checked) saveLocalScore({name:userName,score:score,date:new Date().toISOString()});
+    // mostrar top local actualizado
+    renderLocalScores();
+    // reproducir sonido final
+    playBeep(700, 0.20, 'triangle', 0.12);
+    // permitir compartir (habilitar boton)
+  }
+
+  /* -------------------------
+     Limpiar timer
+     ------------------------- */
+  function clearTimer() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } }
+
+  /* -------------------------
+     Empezar partida (cuando presionan "Iniciar")
+     - si no seleccionaron categoría, tomar 'general' por defecto
+     ------------------------- */
+  btnStart.addEventListener('click', () => {
+    if (!chosenCategory) chosenCategory = 'general';
+    // si no hay preguntas en esa categoria, avisar
+    if ( (chosenCategory !== 'general' && (!QUESTION_BANK[chosenCategory] || QUESTION_BANK[chosenCategory].length===0)) ) {
+      alert('No hay preguntas en esa categoría. Selecciona otra.');
+      return;
+    }
+    // ocultar resultado si estaba visible
+    resultCard.classList.add('hidden');
+    resultCard.setAttribute('aria-hidden','true');
+    // preparar preguntas y mostrar
+    prepareQuestions();
+  });
+
+  /* -------------------------
+     Boton volver a jugar
+     ------------------------- */
+  btnPlayAgain.addEventListener('click', () => {
+    resultCard.classList.add('hidden');
+    resultCard.setAttribute('aria-hidden','true');
+    prepareQuestions();
+  });
+
+  /* -------------------------
+     Guardado local: localStorage
+     - guardamos array de puntajes en 'quiz_top_local'
+     ------------------------- */
+  function saveLocalScore(entry) {
+    const key = 'quiz_top_local';
+    const arr = JSON.parse(localStorage.getItem(key) || '[]');
+    arr.push(entry);
+    // ordenar descendente por score y mantener top 20
+    arr.sort((a,b)=>b.score-a.score);
+    localStorage.setItem(key, JSON.stringify(arr.slice(0,50)));
+  }
+
+  /* -------------------------
+     Render listado top local en UI
+     ------------------------- */
+  function renderLocalScores() {
+    const key = 'quiz_top_local';
+    const arr = JSON.parse(localStorage.getItem(key) || '[]');
+    localScoresEl.innerHTML = '';
+    if (!arr.length) {
+      localScoresEl.innerHTML = '<div style="opacity:0.7;">Sin puntajes guardados</div>';
+      return;
+    }
+    arr.slice(0,10).forEach((s, i)=>{
+      const div = document.createElement('div');
+      div.className = 'score-item';
+      div.innerHTML = `<div>${i+1}. ${s.name || 'Jugador'}</div><div>${s.score} pts</div>`;
+      localScoresEl.appendChild(div);
+    });
+  }
+
+  /* -------------------------
+     Botones UI adicionales
+     ------------------------- */
+  document.getElementById('btnNextQ').addEventListener('click', ()=> {
+    // forzar siguiente (pierde vida al forzar)
+    clearTimer();
+    currentIndex++;
+    if (currentIndex >= questions.length) { endGame(); return; }
+    showNextQuestion();
+  });
+  document.getElementById('btnPrevQ').addEventListener('click', ()=> {
+    if (currentIndex>0) { currentIndex--; showNextQuestion(); }
+  });
+
+  /* -------------------------
+     Compartir (general) - comparte URL + texto si posible
+     ------------------------- */
+  btnShare.addEventListener('click', async () => {
+    const text = `Estoy jugando Quiz App — ¡Pruébala!`;
+    const url = window.location.href;
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Quiz App', text, url }); } catch(e) { console.log('Compartir cancelado'); }
+    } else {
+      // fallback: copiar al portapapeles
+      try { await navigator.clipboard.writeText(`${text} ${url}`); alert('Enlace copiado al portapapeles'); } catch(e){ alert('No se pudo compartir'); }
+    }
+  });
+
+  /* -------------------------
+     Compartir resultado (post-game)
+     ------------------------- */
+  btnShareResult.addEventListener('click', async ()=> {
+    const text = `He conseguido ${score} puntos en Quiz App! ¿Puedes superarme?`;
+    if (navigator.share) {
+      try { await navigator.share({ title:'Mi puntaje en Quiz App', text }); } catch(e){ }
+    } else {
+      try { await navigator.clipboard.writeText(text); alert('Texto de resultado copiado'); } catch(e){ alert('No disponible'); }
+    }
+  });
+
+  /* -------------------------
+     Toggle dark mode
+     ------------------------- */
+  btnToggleDark.addEventListener('click', ()=> {
+    document.body.classList.toggle('dark');
+  });
+
+  /* -------------------------
+     Reset top local
+     ------------------------- */
+  btnResetScores.addEventListener('click', ()=> {
+    if (!confirm('¿Borrar puntajes locales?')) return;
+    localStorage.removeItem('quiz_top_local');
+    renderLocalScores();
+  });
+
+  /* -------------------------
+     Ayuda / instrucciones
+     ------------------------- */
+  btnHelp.addEventListener('click', ()=> {
+    alert('Instrucciones:\n\n1) Selecciona una categoría.\n2) Presiona "Iniciar partida".\n3) Responde antes de que acabe el tiempo.\n4) Pierdes una vida por respuesta incorrecta o si el tiempo se acaba.\n5) Guarda tu puntaje localmente si activas la opción.');
+  });
+
+  /* -------------------------
+     Evento 'Volver al menu' (puede redirigir)
+     ------------------------- */
+  btnBack.addEventListener('click', ()=> {
+    // si tienes un index real, reemplaza la línea siguiente por: window.location.href = 'index.html';
+    alert('Volver al menú (aquí puedes redirigir a tu menú principal).');
+  });
+
+  /* -------------------------
+     Inicialización: mostrar top local al cargar
+     ------------------------- */
+  renderLocalScores();
+
+  /* -------------------------
+     PWA: manifest y service worker (generados desde JS para mantener un solo archivo)
+     - crea un blob para el manifest y registra service worker desde otro blob
+     ------------------------- */
+  (function setupPWA(){
+    // Crear "manifest.json" dinámico como blob y agregar link
+    const manifest = {
+      name: "Quiz App - Local",
+      short_name: "Quiz",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#0b6bff",
+      theme_color: "#0b6bff",
+      icons: [
+        { src: "data:image/svg+xml;base64," + btoa(`<svg xmlns='http://www.w3.org/2000/svg' width='192' height='192'><rect width='100%' height='100%' rx='32' fill='#0b6bff'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-size='96' fill='white'>Q</text></svg>`), sizes:"192x192", type:"image/svg+xml"}
+      ]
+    };
+    const mblob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+    const murl = URL.createObjectURL(mblob);
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = murl;
+    document.head.appendChild(link);
+
+    // Service worker pequeño que sirve assets desde cache (muy básico)
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+      const CACHE_NAME = 'quiz-app-cache-v1';
+      const urlsToCache = ['.'];
+      self.addEventListener('install', event => {
+        event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(urlsToCache)));
+        self.skipWaiting();
+      });
+      self.addEventListener('activate', event => { event.waitUntil(self.clients.claim()); });
+      self.addEventListener('fetch', event => {
+        event.respondWith(caches.match(event.request).then(resp => resp || fetch(event.request)));
+      });
+      `;
+      const swBlob = new Blob([swCode], {type:'application/javascript'});
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).then(()=> console.log('SW registrado') ).catch(err=> console.log('SW error',err));
+    }
+
+    // Boton de install (para navegadores que muestran prompt)
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      btnInstall.style.display = 'inline-flex';
+    });
+    btnInstall.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const {outcome} = await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      } else {
+        alert('Tu navegador no soporta instalación directa o ya está instalada.');
+      }
+    });
+  })();
+
+  /* -------------------------
+     Opcional: ejemplo de cómo enviar puntaje a un servidor PHP/MySQL
+     (comentado) - Si deseas esto activo házmelo saber y te doy el PHP y la tabla SQL.
+     ------------------------- */
+  /*
+  async function sendScoreToServer(entry) {
+    // ejemplo (POST) - reemplaza URL con tu endpoint PHP
+    const endpoint = 'https://tuservidor.com/save_score.php';
+    try {
+      const resp = await fetch(endpoint, {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify(entry)
+      });
+      const data = await resp.json();
+      console.log('Servidor:', data);
+    } catch(e) {
+      console.error('Error enviando score', e);
+    }
+  }
+  */
+
+  /* -------------------------
+     Atajos de teclado: espacio = play/pause (si hubiera un audio en background)
+     ------------------------- */
+  window.addEventListener('keydown', (e)=>{
+    if (e.code === 'KeyR') {
+      // R = restart partida (debug)
+      prepareQuestions();
+    }
+  });
+
+  /* FIN del script - todo está en este único archivo */
+  </script>
+
+</body>
+</html>
